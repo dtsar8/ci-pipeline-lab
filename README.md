@@ -29,7 +29,7 @@ Zuordnung: GitLab `lint`+`test` = GitHub-Job `lint-test`; `dev-build` und
 | Begriff | Pipeline-Stufe | APP_ENV | Host | Status |
 |---|---|---|---|---|
 | dev | dev-build | dev | CI-Job-Container | umgesetzt |
-| stage | — (noch kein Stage-Job) | stage | stage-device 172.28.0.10 | geplant, nicht umgesetzt |
+| stage | deploy-stage | stage | stage-device 172.28.0.10 | geplant, nicht umgesetzt |
 | prod | prod-build (manuell) | prod | test-device 172.28.0.20 | Build + Deploy (Pipeline 5) |
 
 Hinweis: `test-device` ist der Laborname; seine Rolle hier ist prod.
@@ -83,7 +83,7 @@ Stage mapping: GitLab `lint`+`test` = GitHub `lint-test` job; `dev-build` and
 | Term | Pipeline stage | APP_ENV | Host | Status |
 |---|---|---|---|---|
 | dev | dev-build | dev | CI job container | implemented |
-| stage | — (no stage job yet) | stage | stage-device 172.28.0.10 | planned, not implemented |
+| stage | deploy-stage | stage | stage-device 172.28.0.10 | planned, not implemented |
 | prod | prod-build (manual) | prod | test-device 172.28.0.20 | build + deploy (pipeline 5) |
 
 Note: host name `test-device` is the lab machine name; its role in this lab is prod.
@@ -97,7 +97,7 @@ Note: host name `test-device` is the lab machine name; its role in this lab is p
 
 ## Repository layout
 
-app/ (service) · tests/ · deploy/ (placeholder) · Dockerfile.dev/.prod ·
+app/ (service) · tests/ · deploy/ (SSH deploy jobs described in deploy/README.md) · Dockerfile.dev/.prod ·
 .gitlab-ci.yml · .github/workflows/ci.yml
 
 ## GitHub vs GitLab (results filled after both runs)
