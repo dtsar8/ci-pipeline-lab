@@ -45,10 +45,10 @@ Hinweis: `test-device` ist der Laborname; seine Rolle hier ist prod.
 
 | Aspekt | GitHub Actions (Cloud) | GitLab lokal (Jetson-Runner) |
 |---|---|---|
-| lint/test | TBD nach Push | TBD nach Pipeline |
-| Docker-Build dev | TBD | TBD |
+| lint/test | success (Run 52417721144) | success (Pipeline 2) |
+| Docker-Build dev | success | success |
 | Deploy auf LAN-Gerät | von Cloud-Runner nicht erreichbar | über lokalen Runner erreichbar |
-| Manueller Prod-Build | nicht verdrahtet (Cloud erreicht LAN nicht) | `when: manual` |
+| Manueller Prod-Build | nicht verdrahtet (Cloud erreicht LAN nicht) | `when: manual`, prod-build success on Jetson runner |
 
 ---
 
@@ -104,9 +104,9 @@ app/ (service) · tests/ · deploy/ (placeholder) · Dockerfile.dev/.prod ·
 
 | Aspect | GitHub Actions (cloud) | GitLab local (Jetson runner) |
 |---|---|---|
-| lint/test | TBD after push | TBD after first pipeline |
-| docker build dev | TBD | TBD |
+| lint/test | success (run 52417721144) | success (pipeline 2) |
+| docker build dev | success | success |
 | deploy to LAN device | not reachable from cloud runner | reachable via local runner |
-| manual prod build | not wired (cloud cannot reach LAN) | `when: manual` |
+| manual prod build | not wired (cloud cannot reach LAN) | `when: manual`, prod-build success on Jetson runner |
 
-Run links: GitHub: TBD | GitLab: TBD | Date: TBD
+Runs: GitHub 52417721144 | GitLab pipeline 2 (LAN) | 2026-12-29
