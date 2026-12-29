@@ -1,0 +1,8 @@
+# prod: non-root appuser, smoke-run in CI; not a deploy.
+FROM python:3.12-alpine
+WORKDIR /app
+COPY app ./app
+RUN adduser -D appuser && chown -R appuser /app
+USER appuser
+ENV APP_ENV=prod
+CMD ["python3", "app/main.py"]

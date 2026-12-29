@@ -1,0 +1,40 @@
+# Stages mirror GitHub Actions where possible (see README: Stage mapping).
+# prod is manual and build-only; no deploy to LAN devices yet (see deploy/README.md).
+stages:
+  - lint
+  - test
+  - dev
+  - prod
+
+lint:
+  stage: lint
+  image: python:3.12-alpine
+  script:
+    - python3 -m py_compile app/main.py
+    - echo "lint ok"
+
+test:
+  stage: test
+  image: python:3.12-alpine
+  script:
+    - pip install --quiet pytest
+    - pytest -q tests/
+
+dev-build:
+  stage: dev
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -f Dockerfile.dev -t ci-lab:dev .
+    - docker run --rm ci-lab:dev
+
+prod-build:
+  stage: prod
+  image: docker:27
+  services:
+    - docker:27-dind
+  when: manual
+  script:
+    - docker build -f Dockerfile.prod -t ci-lab:prod .
+    - docker run --rm ci-lab:prod

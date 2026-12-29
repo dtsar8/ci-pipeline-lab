@@ -1,0 +1,3 @@
+- [ ] Both CI pipelines green (GitHub + GitLab)
+- [ ] README terms match YAML (stage vs env vs host)
+- [ ] CHANGELOG updated

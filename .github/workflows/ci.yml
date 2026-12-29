@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python3 -m py_compile app/main.py
+      - run: pip install pytest && pytest -q tests/
+  # NOTE: prod deploy to local devices is NOT possible from GitHub-hosted runners
+  # (no LAN access to 172.28.0.20 / Jetson). Local GitLab runner reaches them.
+  dev-build:
+    runs-on: ubuntu-latest
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.dev -t ci-lab:dev . && docker run --rm ci-lab:dev
+  # NOTE: prod deploy to local devices is NOT possible from GitHub-hosted runners
+  # (no LAN access to 172.28.0.20 / Jetson). Local GitLab runner reaches them.

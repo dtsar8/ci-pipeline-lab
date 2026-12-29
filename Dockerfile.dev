@@ -1,0 +1,6 @@
+# dev: root user, local debugging only.
+FROM python:3.12-alpine
+WORKDIR /app
+COPY app ./app
+ENV APP_ENV=dev
+CMD ["python3", "app/main.py"]
