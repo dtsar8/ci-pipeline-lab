@@ -30,15 +30,15 @@ Zuordnung: GitLab `lint`+`test` = GitHub-Job `lint-test`; `dev-build` und
 |---|---|---|---|---|
 | dev | dev-build | dev | CI-Job-Container | umgesetzt |
 | stage | — (noch kein Stage-Job) | stage | stage-device 172.28.0.10 | geplant, nicht umgesetzt |
-| prod | prod-build (manuell) | prod | test-device 172.28.0.20 | nur Build, Deploy geplant |
+| prod | prod-build (manuell) | prod | test-device 172.28.0.20 | Build + Deploy (Pipeline 5) |
 
 Hinweis: `test-device` ist der Laborname; seine Rolle hier ist prod.
 
 ## Ziele (dieses Labor)
 
 - dev: Build + Lauf im CI-Job (Docker-in-Docker)
-- stage-device: 172.28.0.10 (Container, SSH) — geplanter Deploy-check-Ziel
-- test-device: 172.28.0.20 (Container, SSH) — geplanter Prod-Ziel
+- stage-device: 172.28.0.10 (Container, SSH) — Deploy-Ziel (erfolgreich verifiziert)
+- test-device: 172.28.0.20 (Container, SSH) — Prod-Ziel (erfolgreich verifiziert)
 - Die Jetson-Platine hostet lokales GitLab + Runner (JP6)
 
 ## GitHub vs. GitLab (wird nach beiden Läufen gefüllt)
@@ -47,7 +47,7 @@ Hinweis: `test-device` ist der Laborname; seine Rolle hier ist prod.
 |---|---|---|
 | lint/test | success (Run 52417721144) | success (Pipeline 2) |
 | Docker-Build dev | success | success |
-| Deploy auf LAN-Gerät | von Cloud-Runner nicht erreichbar | über lokalen Runner erreichbar |
+| Deploy auf LAN-Gerät (stage 172.28.0.10 / prod 172.28.0.20) | von Cloud-Runner nicht erreichbar | success (Pipeline 5: deploy-stage + deploy-prod) |
 | Manueller Prod-Build | nicht verdrahtet (Cloud erreicht LAN nicht) | `when: manual`, prod-build success on Jetson runner |
 
 ---
@@ -84,15 +84,15 @@ Stage mapping: GitLab `lint`+`test` = GitHub `lint-test` job; `dev-build` and
 |---|---|---|---|---|
 | dev | dev-build | dev | CI job container | implemented |
 | stage | — (no stage job yet) | stage | stage-device 172.28.0.10 | planned, not implemented |
-| prod | prod-build (manual) | prod | test-device 172.28.0.20 | build-only, deploy planned |
+| prod | prod-build (manual) | prod | test-device 172.28.0.20 | build + deploy (pipeline 5) |
 
 Note: host name `test-device` is the lab machine name; its role in this lab is prod.
 
 ## Targets (this lab)
 
 - dev: build+run inside CI job (Docker-in-Docker)
-- stage-device: 172.28.0.10 (container, SSH) — planned deploy-check target
-- test-device:  172.28.0.20 (container, SSH) — planned prod target
+- stage-device: 172.28.0.10 (container, SSH) — deploy target (verified)
+- test-device:  172.28.0.20 (container, SSH) — prod target (verified)
 - Jetson board hosts the local GitLab + runner (JP6)
 
 ## Repository layout
@@ -106,7 +106,7 @@ app/ (service) · tests/ · deploy/ (placeholder) · Dockerfile.dev/.prod ·
 |---|---|---|
 | lint/test | success (run 52417721144) | success (pipeline 2) |
 | docker build dev | success | success |
-| deploy to LAN device | not reachable from cloud runner | reachable via local runner |
+| deploy to LAN devices (stage 172.28.0.10 / prod 172.28.0.20) | not reachable from cloud runner | success (pipeline 5: deploy-stage + deploy-prod) |
 | manual prod build | not wired (cloud cannot reach LAN) | `when: manual`, prod-build success on Jetson runner |
 
 Runs: GitHub 52417721144 | GitLab pipeline 2 (LAN) | 2026-12-29
