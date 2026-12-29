@@ -1,5 +1,59 @@
 # ci-pipeline-lab
 
+Ein Testdienst mit denselben Stufen in GitHub Actions und lokalem GitLab CI:
+identischer Code und identische Tests/Dockerfiles,honest Vergleich nur über den
+Runner-Standort (Cloud vs. lokaler LAN-Runner auf der Jetson-Platine).
+
+## Schnellstart (lokal)
+
+Voraussetzungen: Python 3.12 (siehe CI/Dockerfiles), Docker nur für Image-Builds.
+
+```bash
+python3 app/main.py
+pip install pytest && pytest -q tests/
+docker build -f Dockerfile.dev -t ci-lab:dev . && docker run --rm ci-lab:dev
+docker build -f Dockerfile.prod -t ci-lab:prod . && docker run --rm ci-lab:prod
+```
+
+Erwartete Ausgabe: `{"service": "ci-pipeline-lab", "env": "dev", "status": "ok"}`
+
+## Stufen
+
+lint -> test -> dev (Docker-Dev-Image) -> prod (Docker-Prod-Image, manuell in GitLab)
+
+Zuordnung: GitLab `lint`+`test` = GitHub-Job `lint-test`; `dev-build` und
+`prod-build` heißen identisch. Regel: beide CI-Dateien in einem Commit ändern.
+
+## Begriffe (Stufe vs. Umgebung vs. Host)
+
+| Begriff | Pipeline-Stufe | APP_ENV | Host | Status |
+|---|---|---|---|---|
+| dev | dev-build | dev | CI-Job-Container | umgesetzt |
+| stage | — (noch kein Stage-Job) | stage | stage-device 172.28.0.10 | geplant, nicht umgesetzt |
+| prod | prod-build (manuell) | prod | test-device 172.28.0.20 | nur Build, Deploy geplant |
+
+Hinweis: `test-device` ist der Laborname; seine Rolle hier ist prod.
+
+## Ziele (dieses Labor)
+
+- dev: Build + Lauf im CI-Job (Docker-in-Docker)
+- stage-device: 172.28.0.10 (Container, SSH) — geplanter Deploy-check-Ziel
+- test-device: 172.28.0.20 (Container, SSH) — geplanter Prod-Ziel
+- Die Jetson-Platine hostet lokales GitLab + Runner (JP6)
+
+## GitHub vs. GitLab (wird nach beiden Läufen gefüllt)
+
+| Aspekt | GitHub Actions (Cloud) | GitLab lokal (Jetson-Runner) |
+|---|---|---|
+| lint/test | TBD nach Push | TBD nach Pipeline |
+| Docker-Build dev | TBD | TBD |
+| Deploy auf LAN-Gerät | von Cloud-Runner nicht erreichbar | über lokalen Runner erreichbar |
+| Manueller Prod-Build | nicht verdrahtet (Cloud erreicht LAN nicht) | `when: manual` |
+
+---
+
+## English (additional)
+
 One test service, same stages on GitHub Actions and local GitLab CI.
 Honest comparison: identical app/tests/Dockerfiles; only the runner location differs
 (cloud vs local LAN runner on the Jetson board).
