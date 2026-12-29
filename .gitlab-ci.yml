@@ -4,6 +4,7 @@ stages:
   - lint
   - test
   - dev
+  - deploy
   - prod
 
 lint:
@@ -38,3 +39,24 @@ prod-build:
   script:
     - docker build -f Dockerfile.prod -t ci-lab:prod .
     - docker run --rm ci-lab:prod
+
+deploy-stage:
+  stage: deploy
+  image: alpine:3.20
+  script:
+    - apk add --no-cache openssh-client >/dev/null
+    - mkdir -p ~/.ssh && printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+    - printf 'ENV=stage\nVERSION=%s\n' "$CI_COMMIT_SHORT_SHA" > /tmp/app.env
+    - scp -o StrictHostKeyChecking=no /tmp/app.env root@172.28.0.10:/srv/app/config/app.env
+    - ssh -o StrictHostKeyChecking=no root@172.28.0.10 "cat /srv/app/config/app.env"
+
+deploy-prod:
+  stage: prod
+  image: alpine:3.20
+  when: manual
+  script:
+    - apk add --no-cache openssh-client >/dev/null
+    - mkdir -p ~/.ssh && printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+    - printf 'ENV=test\nVERSION=%s\n' "$CI_COMMIT_SHORT_SHA" > /tmp/app.env
+    - scp -o StrictHostKeyChecking=no /tmp/app.env root@172.28.0.20:/srv/app/config/app.env
+    - ssh -o StrictHostKeyChecking=no root@172.28.0.20 "cat /srv/app/config/app.env"
